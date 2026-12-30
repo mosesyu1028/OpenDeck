@@ -74,6 +74,13 @@
 			"Name": "Device Brightness",
 			"States": [{ "Image": "actionDefaultImage" }],
 			"Controllers": ["Keypad", "Encoder"],
+			"Encoder": {
+				"layout": "$B1",
+				"TriggerDescription": {
+					"Rotate": "Change the brightness",
+					"Push": "Set the brightness"
+				}
+			},
 			"SupportedInMultiActions": true,
 			"Tooltip": "Change the device brightness",
 			"UUID": "com.amansprojects.starterpack.devicebrightness",

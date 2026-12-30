@@ -37,6 +37,13 @@ impl global_events::GlobalEventHandler for GlobalEventHandler {
 		Ok(())
 	}
 
+	async fn device_plugin_set_brightness(
+		&self,
+		event: global_events::SetBrightnessEvent,
+	) -> OpenActionResult<()> {
+		device_brightness::update_brightness(event.brightness).await
+	}
+
 	async fn device_did_connect(
 		&self,
 		_event: global_events::DeviceDidConnectEvent,

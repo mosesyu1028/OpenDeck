@@ -119,7 +119,15 @@ pub async fn set_brightness(brightness: u8) -> Result<(), anyhow::Error> {
 		set_device_brightness(&device.id, brightness).await?;
 	}
 
-	Ok(())
+	send_to_plugin(
+		"com.amansprojects.starterpack.sdPlugin",
+		&SetBrightnessEvent {
+			event: "setBrightness",
+			device: String::new(),
+			brightness,
+		},
+	)
+	.await
 }
 
 /// Set the brightness for a specific device.

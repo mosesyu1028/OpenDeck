@@ -7,10 +7,11 @@
 			function connectElgatoStreamDeckSocket(inPort, inPropertyInspectorUUID, inRegisterEvent, inInfo, inActionInfo) {
 				inActionInfo = JSON.parse(inActionInfo);
 
-				if (inActionInfo.payload.controller == "Encoder") {
-					document.documentElement.innerHTML = "";
-					return;
-				}
+				// Dials get a step instead of an action.
+				const isDial = inActionInfo.payload.controller == "Encoder";
+				document.getElementById("action-row").hidden = isDial;
+				document.getElementById("step-row").hidden = !isDial;
+				if (isDial) document.getElementById("value-label").innerText = "Press sets to";
 
 				const websocket = new WebSocket("ws://127.0.0.1:" + inPort);
 				websocket.onopen = () => {
@@ -28,9 +29,12 @@
 				value.value = (inActionInfo.payload.settings.value ?? 50).toString();
 				const valueDisplay = document.getElementById("value-display");
 				valueDisplay.innerText = value.value;
+				const step = document.getElementById("step");
+				step.value = inActionInfo.payload.settings.step ?? 1;
 
 				update = () => {
 					valueDisplay.innerText = value.value;
+					step.value = Math.max(1, Math.min(25, parseInt(step.value) || 1));
 					websocket.send(
 						JSON.stringify({
 							event: "setSettings",
@@ -38,6 +42,7 @@
 							payload: {
 								action: action.value,
 								value: parseInt(value.value),
+								step: parseInt(step.value),
 							},
 						}),
 					);
@@ -45,9 +50,18 @@
 			}
 		</script>
 		<link rel="stylesheet" href="sdpi.css" />
+		<style>
+			[hidden] {
+				display: none !important;
+			}
+		</style>
 	</head>
 	<body>
-		<div class="sdpi-item">
+		<div id="step-row" class="sdpi-item" hidden>
+			<div class="sdpi-item-label">Change per click (%)</div>
+			<input id="step" onchange="update()" class="sdpi-item-value" type="number" min="1" max="25" />
+		</div>
+		<div id="action-row" class="sdpi-item">
 			<div class="sdpi-item-label">Action</div>
 			<select id="action" onchange="update()" class="sdpi-item-value select">
 				<option value="set">Set</option>
@@ -56,7 +70,7 @@
 			</select>
 		</div>
 		<div class="sdpi-item">
-			<div class="sdpi-item-label">Value (<span id="value-display"></span>%)</div>
+			<div class="sdpi-item-label"><span id="value-label">Value</span> (<span id="value-display"></span>%)</div>
 			<input id="value" oninput="update()" class="sdpi-item-value" type="range" min="0" max="100" />
 		</div>
 	</body>
